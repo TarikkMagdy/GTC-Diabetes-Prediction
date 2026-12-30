@@ -1,65 +1,53 @@
-# GTC Project 2: Diabetes Prediction Model
+# Diabetes prediction with few patients
 
-### Project Overview
+Predicts whether a patient has diabetes from eight measurements, using a dataset of only 768 patients.
 
-This project focuses on building and evaluating machine learning models to predict the onset of diabetes based on a set of diagnostic medical measurements. The primary goal is to compare the performance of at least two models—one of which must be a Support Vector Machine (SVM)—and select the best one based on relevant evaluation metrics. This project follows a standard data science pipeline from data exploration and cleaning to model training and final prediction.
+Balancing the training data with SMOTE raised the share of diabetic patients found from **69% to 76%**.
 
----
+![Diabetic patients found by each model](images/recall.png)
 
-### Dataset
+## Why recall matters here
 
-The dataset used is the **Pima Indians Diabetes Database** (`diabetes.csv`). It contains 768 entries with 8 medical predictor variables and one target variable (`Outcome`). The predictor variables include the number of pregnancies, BMI, insulin level, age, etc.
+Missing a diabetic patient is worse than sending a healthy one for another test. So the models are compared on recall for the diabetic class, not on accuracy alone.
 
----
+## Results
 
-### Project Pipeline
+154 test patients, 55 of them diabetic.
 
-The project was structured into four main phases:
+| Model | Accuracy | Recall (diabetic) | Precision (diabetic) |
+| --- | --- | --- | --- |
+| SVM | 73.4% | 0.60 | 0.63 |
+| Random forest | 76.0% | 0.69 | 0.66 |
+| **Random forest with SMOTE** | **76.6%** | **0.76** | 0.65 |
 
-**1. Exploratory Data Analysis (EDA)**
-* Loaded the dataset and performed an initial inspection.
-* Identified "hidden" missing values (zeros in columns like `Glucose`, `BMI`, etc.).
-* Visualized feature distributions using histograms, which revealed that many features were skewed.
-* Created a correlation heatmap to analyze relationships between features.
+## How it works
 
-**2. Data Preprocessing**
-* Cleaned the data by replacing the invalid `0` values with the median of each respective column.
-* Handled outliers using the IQR method by capping extreme values.
-* Split the data into training (80%) and testing (20%) sets to prevent data leakage.
-* Applied `StandardScaler` to standardize the feature values, fitting the scaler on the training data only.
+1. **Hidden missing values:** glucose, blood pressure, skin thickness, insulin and BMI contain zeros that no living patient can have. They are replaced with the median of the column.
+2. **Split:** 80% for training, 20% for testing.
+3. **Outliers:** extreme values are capped with the IQR rule, using limits from the training data.
+4. **Scaling:** a `StandardScaler` fitted on the training data only.
+5. **Balancing:** SMOTE creates extra diabetic examples, in the training data only.
 
-**3. Modeling & Evaluation**
-* Built and evaluated three different models:
-    * **Support Vector Machine (SVM)** (Required Model)
-    * **Random Forest**
-    * **Logistic Regression** (Baseline)
-* The default Random Forest and SVM models were the initial top performers.
+The notebook ends with a function that takes one patient's measurements and returns a prediction.
 
-**4. Model Optimization with SMOTE**
-* To address the class imbalance in the dataset (fewer diabetic patients), we used the **SMOTE (Synthetic Minority Over-sampling Technique)** on the training data.
-* This created a balanced training set, which was then used to retrain our best model (Random Forest).
+## Run it
 
----
-
-### Final Model Selection
-
-The **Random Forest model trained on the SMOTE-balanced data** was chosen as the champion model. While its overall accuracy was slightly lower than the default models, it achieved a significantly higher **recall** for the 'Diabetic' class. In a medical context, correctly identifying positive cases (high recall) is often more critical than overall accuracy.
-
-**Final Model Performance:**
-```
-              precision    recall  f1-score   support
-
-Non-Diabetic       0.82      0.78      0.80        99
-    Diabetic       0.62      0.71      0.66        55
-
-    accuracy                           0.75       154
+```bash
+pip install -r requirements.txt
+jupyter notebook Project2.ipynb
 ```
 
----
+## Known limitations
 
-### How to Use
+- With 55 diabetic patients in the test set, a single patient moves recall by almost two points. Cross-validation would give a steadier number.
+- The medians were computed before the split and include the zeros they replace. Both should be fixed in a next version.
+- The data covers one group only, women of Pima heritage aged 21 and over, so it says little about anyone else.
+- A learning project. It must not be used for diagnosis.
 
-1.  Clone this repository.
-2.  Ensure you have the required libraries (pandas, numpy, scikit-learn, imblearn, seaborn).
-3.  Open the `.ipynb` notebook file in an environment like Google Colab or Jupyter Notebook.
-4.  Run the cells sequentially to see the full analysis and prediction process. The final cell contains a prediction function that can be used to classify new patient data.
+The dataset is the Pima Indians Diabetes Database. This was the second project of the Machine Learning Track at Genius Technology Center, September 2025.
+
+## Author
+
+Tarek Magdy, Computer Science student at El Shorouk Academy, Cairo
+
+[Portfolio](https://tarek-magdy.vercel.app) | [LinkedIn](https://www.linkedin.com/in/tarekk05) | [Email](mailto:tarikkmagdy@gmail.com)
